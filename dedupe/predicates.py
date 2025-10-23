@@ -353,31 +353,25 @@ class LevenshteinSearchPredicate(SearchPredicate, LevenshteinPredicate):
 
 
 class CompoundPredicate(tuple, Predicate):
-    type = "CompoundPredicate"
+    type = 'CompoundPredicate'
 
     def __hash__(self) -> int:
         try:
             return self._cached_hash
         except AttributeError:
-            h = self._cached_hash = hash(frozenset(self))
+            h = self._cached_hash = hash(repr(self))
             return h
 
     def __eq__(self, other: Any) -> bool:
-        return frozenset(self) == frozenset(other)
+        return repr(self) == repr(other)
 
     def __call__(self, record: RecordDict, **kwargs) -> list[str]:
-        predicate_keys = [predicate(record, **kwargs) for predicate in self]
-        return [
-            ":".join(
-                # must escape : to avoid confusion with : join separator
-                b.replace(":", "\\:")
-                for b in block_key
-            )
-            for block_key in itertools.product(*predicate_keys)
-        ]
+        results = []
+        for predicate in self:
+            results.extend(predicate(record, **kwargs))
+        return results
 
-    def __add__(self, other: Predicate) -> "CompoundPredicate":  # type: ignore
-
+    def __add__(self, other: Predicate) -> 'CompoundPredicate':
         if isinstance(other, CompoundPredicate):
             return CompoundPredicate(tuple(self) + tuple(other))
         elif isinstance(other, Predicate):
