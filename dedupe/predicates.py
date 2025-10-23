@@ -391,9 +391,7 @@ def wholeFieldPredicate(field: Any) -> tuple[str]:
     return (str(field),)
 
 
-def tokenFieldPredicate(field: str) -> set[str]:
-    """returns the tokens"""
-    return set(words(field))
+words = re.compile(r"[\w']+").findall
 
 
 def firstTokenPredicate(field: str) -> Sequence[str]:
